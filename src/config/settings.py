@@ -15,7 +15,7 @@ import socket
 import sys
 from pathlib import Path
 
-from distutils.util import strtobool
+
 
 # Build paths inside the project like this: BASE_DIR / "subdir".
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -24,7 +24,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = os.environ["SECRET_KEY"]
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = bool(strtobool(os.getenv("DEBUG", "false")))
+DEBUG = os.getenv("DEBUG", "false")
 
 TESTING = "test" in sys.argv
 
@@ -34,6 +34,12 @@ ALLOWED_HOSTS = list(map(str.strip, allowed_hosts.split(",")))
 
 # Application definitions
 INSTALLED_APPS = [
+    "product.apps.ProductConfig",
+    "analytics.apps.AnalyticsConfig",
+    "cart.apps.CartConfig",
+    "order_manager.apps.OrderManagerConfig",
+    "billing_profile.apps.BillingProfileConfig",
+    "address.apps.AddressConfig",
     "pages.apps.PagesConfig",
     "accounts.apps.AccountsConfig",
     "ventas.apps.VentasConfig",
