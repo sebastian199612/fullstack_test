@@ -11,7 +11,7 @@ from django.utils import timezone
 from address.models import Address 
 from billing_profile.models import BillingProfile
 from cart.models import Cart
-#from ecommercer.utils import unique_order_id_generator
+from accounts.models import GuestEmail
 
 from product.models import Product 
 
@@ -34,14 +34,31 @@ class OrderManagerQuerySet(models.query.QuerySet):
 
     def not_created(self):
         return self.exclude(status="created")
+    def by_request(self, request):
+        user = request.user
+        qs = self.none()
+
+        if user.is_authenticated:
+            qs = self.filter(billing_profile__user=user)
+        else:
+            guest_email_id = request.session.get("guest_email_id")
+            if guest_email_id is not None:
+                try:
+                    guest_email_obj = GuestEmail.objects.get(id=guest_email_id)
+                    qs = self.filter(billing_profile__email=guest_email_obj.email)
+                except GuestEmail.DoesNotExist:
+                    qs = self.none()
+
+        return qs
 
 class OrderManager(models.Manager):
     def get_queryset(self):
         return OrderManagerQuerySet(self.model, using=self._db)
-
+    
     def by_request(self, request):
         return self.get_queryset().by_request(request)
-def new_or_get(self, billing_profile, cart_obj):
+    
+    def new_or_get(self, billing_profile, cart_obj):
         created = False
         qs = self.get_queryset().filter(
                 billing_profile=billing_profile,
